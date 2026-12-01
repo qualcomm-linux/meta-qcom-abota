@@ -1,0 +1,145 @@
+From f880cd1d2480a13d9faa50133f314f5d73dff82f Mon Sep 17 00:00:00 2001
+From: Gargi Misra <gmisra@qti.qualcomm.com>
+Date: Tue, 1 Dec 2026 14:43:12 +0530
+Subject: [PATCH] selinux: Introduced the initial SELinux policy for SWUpdate.
+
+- Added the swupdate_t domain and file contexts/types for SWUpdate
+executables, configuration, libraries, helper scripts, IPC sockets,
+temporary files, and Web UI content.
+- Added the basic access required by swupdate.
+- Added init to manage swupdate socket
+
+Upstream-Status: Submitted [https://groups.google.com/g/swupdate/c/joDzjDR0QUw/m/xkHB6IfHCQAJ]
+
+Signed-off-by: Gargi Misra <gmisra@qti.qualcomm.com>
+---
+ policy/modules/system/init.te     |  2 ++
+ policy/modules/system/swupdate.fc | 27 +++++++++++++++++++++
+ policy/modules/system/swupdate.if | 19 +++++++++++++++
+ policy/modules/system/swupdate.te | 40 +++++++++++++++++++++++++++++++
+ 4 files changed, 88 insertions(+)
+ create mode 100644 policy/modules/system/swupdate.fc
+ create mode 100644 policy/modules/system/swupdate.if
+ create mode 100644 policy/modules/system/swupdate.te
+
+diff --git a/policy/modules/system/init.te b/policy/modules/system/init.te
+index c5151eb02..3e1252f14 100644
+--- a/policy/modules/system/init.te
++++ b/policy/modules/system/init.te
+@@ -277,6 +277,8 @@ logging_create_devlog(init_t)
+ seutil_read_config(init_t)
+ seutil_read_default_contexts(init_t)
+ 
++swupdate_manage_sockets(init_t)
++
+ miscfiles_read_localization(init_t)
+ 
+ ifdef(`init_systemd',`
+diff --git a/policy/modules/system/swupdate.fc b/policy/modules/system/swupdate.fc
+new file mode 100644
+index 000000000..badc5b63a
+--- /dev/null
++++ b/policy/modules/system/swupdate.fc
+@@ -0,0 +1,27 @@
++# SWUpdate executables
++## /usr/bin/swupdate, /usr/bin/swupdate-client, /usr/bin/swupdate-progress, /usr/bin/swupdate-hawkbitcfg, /usr/bin/swupdate-sendtohawkbit, /usr/bin/swupdate-ipc
++/usr/bin/swupdate*                    --  gen_context(system_u:object_r:swupdate_exec_t,s0)
++/usr/bin/mirror-copy                 -- gen_context(system_u:object_r:swupdate_exec_t,s0)
++# Configuration files
++## Default swupdate configuration file: /etc/swupdate.cfg
++## Recipe installs: ${libdir}/swupdate/swupdate.sh, ${libdir}/swupdate/conf.d/10-mongoose-args, ${libdir}/swupdate/conf.d/90-start-progress, and packages ${libdir}/swupdate/*
++
++/etc/swupdate\.cfg                    --  gen_context(system_u:object_r:swupdate_conf_t,s0)
++/etc/swupdate(/.*)?                      gen_context(system_u:object_r:swupdate_conf_t,s0)
++
++/usr/lib(64)?/swupdate/swupdate\.sh  --  gen_context(system_u:object_r:swupdate_script_exec_t,s0)
++/usr/lib(64)?/swupdate(/.*)?             gen_context(system_u:object_r:swupdate_lib_t,s0)
++
++# IPC Sockets
++/tmp/sockinstctrl        gen_context(system_u:object_r:swupdate_sock_t,s0)
++/tmp/swupdateprog        gen_context(system_u:object_r:swupdate_sock_t,s0)
++
++# SWUpdate extraction and script directories
++/tmp/datadst(/.*)?                       gen_context(system_u:object_r:swupdate_tmp_t,s0)
++/tmp/scripts(/.*)?                       gen_context(system_u:object_r:swupdate_tmp_t,s0)
++
++# Web UI content
++/www(/.*)?                               gen_context(system_u:object_r:swupdate_www_t,s0)
++
++/etc/rc\.d/init\.d/swupdate          --  gen_context(system_u:object_r:swupdate_initrc_exec_t,s0)
++/etc/init\.d/swupdate                --  gen_context(system_u:object_r:swupdate_initrc_exec_t,s0)
+diff --git a/policy/modules/system/swupdate.if b/policy/modules/system/swupdate.if
+new file mode 100644
+index 000000000..eb4720952
+--- /dev/null
++++ b/policy/modules/system/swupdate.if
+@@ -0,0 +1,19 @@
++## <summary>Policy for swupdate</summary>
++
++#######################################
++# <summary>
++#      Allow domain to manage swupdate sockets
++# </summary>
++# <param name="domain">
++#      <summary>
++#      Domain allowed access.
++#      </summary>
++# </param>
++
++interface(`swupdate_manage_sockets',`
++        gen_require(`
++                type swupdate_sock_t;
++        ')
++
++        manage_sock_files_pattern($1, swupdate_sock_t, swupdate_sock_t)
++')
+diff --git a/policy/modules/system/swupdate.te b/policy/modules/system/swupdate.te
+new file mode 100644
+index 000000000..5dd2dcba0
+--- /dev/null
++++ b/policy/modules/system/swupdate.te
+@@ -0,0 +1,40 @@
++policy_module(swupdate)
++
++type swupdate_t;
++type swupdate_exec_t;
++init_daemon_domain(swupdate_t, swupdate_exec_t)
++
++allow swupdate_t self:process signal;
++allow swupdate_t self:unix_dgram_socket { bind create read };
++
++type swupdate_conf_t;
++files_type(swupdate_conf_t)
++
++# /etc/swupdate.cfg
++allow swupdate_t swupdate_conf_t:file read_file_perms;
++
++type swupdate_tmp_t;
++files_type(swupdate_tmp_t)
++
++type swupdate_script_exec_t;
++files_type(swupdate_script_exec_t)
++
++type swupdate_lib_t;
++files_type(swupdate_lib_t)
++
++type swupdate_www_t;
++files_type(swupdate_www_t)
++
++type swupdate_initrc_exec_t;
++init_script_file(swupdate_initrc_exec_t)
++
++type swupdate_sock_t;
++files_tmp_file(swupdate_sock_t)
++
++files_manage_generic_tmp_dirs(swupdate_t)
++manage_sock_files_pattern(swupdate_t, swupdate_sock_t, swupdate_sock_t)
++
++# /proc/mtd
++kernel_read_system_state(swupdate_t)
++# /sys/class/mtd
++dev_read_sysfs(swupdate_t)
+\ No newline at end of file
+-- 
+2.43.0
+
