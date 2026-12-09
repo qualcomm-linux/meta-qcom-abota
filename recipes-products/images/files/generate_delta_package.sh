@@ -16,9 +16,9 @@
 #       [--sign --cert CERT --key KEY]
 #
 # --images is a space-separated list of image basenames (as they appear in
-# both --source-dir and --dest-dir). Defaults to "system.img efi.bin".
+# both --source-dir and --dest-dir). Defaults to "rootfs.img efi.bin".
 # The partlabel used on-device is the image basename without its extension
-# (e.g. "system.img" -> partlabel "system"), matching sw-description-diff /
+# (e.g. "rootfs.img" -> partlabel "rootfs"), matching sw-description-diff /
 # sw-description-stream.
 #
 # --mode differential (default) computes an rdiff patch per image and picks
@@ -82,7 +82,7 @@ SCRIPTS_DIR=""
 SOURCE_DIR=""
 DEST_DIR=""
 MODE="differential"
-IMAGES="system.img efi.bin"
+IMAGES="rootfs.img efi.bin"
 DELTA_URL=""
 SIGN=0
 CMS_CERT=""

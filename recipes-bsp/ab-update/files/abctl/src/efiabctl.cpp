@@ -172,9 +172,9 @@ int efi_getBootSlot()
         char dev[256], mount[256], fstype[64];
         if (sscanf(line, "%255s %255s %63s", dev, mount, fstype) == 3 &&
             strcmp(mount, "/") == 0) {
-            if (strcmp(dev, "/dev/disk/by-partlabel/system_b") == 0)
+            if (strcmp(dev, "/dev/disk/by-partlabel/rootfs_b") == 0)
                 slot = 1;
-            else if (strcmp(dev, "/dev/disk/by-partlabel/system") == 0)
+            else if (strcmp(dev, "/dev/disk/by-partlabel/rootfs") == 0)
                 slot = 0;
             break;
         }

@@ -26,7 +26,7 @@ software =
         -- encoding is not portable across Lua 5.1/5.2+.
         --
         -- Partition labels in this layer are asymmetric: slot A carries no
-        -- suffix and slot B carries '_b' (system/system_b, efi/efi_b -- see
+        -- suffix and slot B carries '_b' (rootfs/rootfs_b, efi/efi_b -- see
         -- recipes-bsp/partition/files/qcs8300-partitions-abota.conf), so the
         -- suffix is '' for a and '_b' for b, not '_a'/'_b'.
         --
@@ -76,13 +76,13 @@ software =
 
     images: (
         {
-            filename = "system.rdiff";
+            filename = "rootfs.rdiff";
             type = "rdiff_image";
             sha256 = "@@SHA256_SYSTEM@@";
             hook = "set_device";
 
             properties: {
-                part = "system";
+                part = "rootfs";
             };
         },
         {

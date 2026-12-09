@@ -1,6 +1,6 @@
 inherit swupdate-image
 
-SWUPDATE_IMAGE_SYSTEM = "system.img"
+SWUPDATE_IMAGE_SYSTEM = "rootfs.img"
 SWUPDATE_IMAGE_EFI = "efi.bin"
 
 SWUPDATE_IMAGES = "${SWUPDATE_IMAGE_SYSTEM} ${SWUPDATE_IMAGE_EFI}"
@@ -53,8 +53,7 @@ do_generate_ext4_image() {
 addtask generate_ext4_image after do_rootfs before do_image_complete
 
 do_deploy_ext4_image() {
-    install -m 0644 ${DEPLOY_DIR_IMAGE}/${IMAGE_LINK_NAME}.ext4 ${DEPLOY_DIR_IMAGE}/system.img
-    install -m 0644 ${DEPLOY_DIR_IMAGE}/${IMAGE_LINK_NAME}.ext4 ${DEPLOY_DIR_IMAGE}/${IMAGE_LINK_NAME}.qcomflash/system.img
+    install -m 0644 ${DEPLOY_DIR_IMAGE}/${IMAGE_LINK_NAME}.ext4 ${DEPLOY_DIR_IMAGE}/${SWUPDATE_IMAGE_SYSTEM}
 }
 addtask deploy_ext4_image after do_image_complete before do_build
 

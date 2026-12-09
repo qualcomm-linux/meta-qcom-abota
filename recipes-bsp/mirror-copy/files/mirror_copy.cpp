@@ -249,7 +249,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    // {{ Determine partitions to copy (default to system,efi) }}
+    // {{ Determine partitions to copy (default to rootfs,efi) }}
     std::vector<std::string> partitions;
     std::set<std::string> seen;
 
@@ -262,7 +262,7 @@ int main(int argc, char** argv) {
 
     if (argc == 1) {
         // Default partitions when no arguments provided
-        add_partition("system");
+        add_partition("rootfs");
         add_partition("efi");
     } else {
         // Parse user-specified partitions
