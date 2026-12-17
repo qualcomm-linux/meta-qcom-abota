@@ -21,3 +21,4 @@ CORE_IMAGE_BASE_INSTALL += " \
 
 QCOM_PARTITION_FILES_SUBDIR:qcs8300-ride-sx = "partitions/qcs8300-ride-sx/emmc"
 QCOM_PARTITION_FILES_SUBDIR:qcm6490-idp = "partitions/qcm6490-idp/emmc"
+QCOM_PARTITION_FILES_SUBDIR:iq-8275-evk = "partitions/iq-8275-evk-emmc/emmc"
