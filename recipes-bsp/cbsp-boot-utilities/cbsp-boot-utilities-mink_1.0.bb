@@ -7,11 +7,11 @@ HOMEPAGE = "https://github.com/qualcomm/cbsp-boot-utilities"
 LICENSE = "BSD-3-Clause-Clear"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/${LICENSE};md5=7a434440b651f4a472ca93716d01033a"
 
-# PR #67 "uefi_sec_mink: add MinkCom-based UEFI security utility" is still OPEN and
-# lives on the contributor fork quicthogaru/cbsp-boot-utilities (branch main).
-# We pin SRCREV to the PR head commit.
+# uefi_sec_mink was added by PR #67 "uefi_sec_mink: add MinkCom-based UEFI
+# security utility", merged into qualcomm/cbsp-boot-utilities main.
 
-SRCREV = "7e3990d36f8215115c76fe8d18556530d4e1ae1f"
+SRC_URI = "git://github.com/qualcomm/cbsp-boot-utilities.git;protocol=https;branch=main"
+SRCREV = "af698c66700df566e1617f82014e10ae6b0b66e4"
 
 S = "${UNPACKDIR}/${BP}/uefi_sec_mink"
 
