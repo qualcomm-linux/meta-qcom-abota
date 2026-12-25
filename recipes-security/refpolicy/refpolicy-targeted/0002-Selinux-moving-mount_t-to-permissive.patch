@@ -1,0 +1,31 @@
+From b4e04a6e2d97052b039750b65c7f1118c67cf25e Mon Sep 17 00:00:00 2001
+From: Gargi Misra <gmisra@qti.qualcomm.com>
+Date: Wed, 9 Dec 2026 11:48:49 +0530
+Subject: [PATCH] Selinux: moving mount_t to permissive
+
+mounting overlayfs requires manage and mount prmissions
+on /var, /etc, /opt, /usr
+
+Upstream-Status: Inappropriate [meta-qcom-abota specific]
+
+Signed-off-by: Gargi Misra <gmisra@qti.qualcomm.com>
+---
+ policy/modules/system/mount.te | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/policy/modules/system/mount.te b/policy/modules/system/mount.te
+index 687c532e1..86c130d4c 100644
+--- a/policy/modules/system/mount.te
++++ b/policy/modules/system/mount.te
+@@ -20,6 +20,8 @@ type mount_exec_t;
+ init_system_domain(mount_t, mount_exec_t)
+ role mount_roles types mount_t;
+ 
++permissive mount_t;
++
+ type mount_loopback_t; # customizable
+ fs_image_file(mount_loopback_t)
+ 
+-- 
+2.43.0
+
