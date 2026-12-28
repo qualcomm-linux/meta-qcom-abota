@@ -78,6 +78,13 @@ kas shell meta-qcom/ci/<machine_name>.yml:meta-qcom/ci/qcom-distro.yml:meta-qcom
 # Example: kas shell meta-qcom/ci/iq-8275-evk.yml:meta-qcom/ci/qcom-distro.yml:meta-qcom/ci/abota-local-layers.yml
 ```
 
+To start the build environment with SElinux, use the SELinux-enabled distro configuration.
+
+```sh
+kas shell meta-qcom/ci/base.lock.yml:meta-qcom/ci/<machine_name>.yml:meta-qcom/ci/qcom-distro-selinux.yml:meta-qcom/ci/abota-local-layers.yml
+# Example: kas shell meta-qcom/ci/base.lock.yml:meta-qcom/ci/iq-8275-evk.yml:meta-qcom/ci/qcom-distro-selinux.yml:meta-qcom/ci/abota-local-layers.yml
+```
+
 ## 4. Build the image
 
 Run the following command inside the KAS shell to build the Qualcomm
