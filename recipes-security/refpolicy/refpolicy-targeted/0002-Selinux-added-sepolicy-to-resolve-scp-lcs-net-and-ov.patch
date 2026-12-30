@@ -1,0 +1,84 @@
+From 6a3df433d0765a3f9bfa45946de4b6af93e92f3e Mon Sep 17 00:00:00 2001
+From: Gargi Misra <gmisra@qti.qualcomm.com>
+Date: Wed, 30 Dec 2026 14:44:16 +0530
+Subject: [PATCH] Selinux: added sepolicy to resolve scp, lcs-net and overlayfs
+  failures
+
+- moving mount_t to permissive: mounting overlayfs requires
+manage and mount permissions on /var, /etc, /opt, /usr
+- labeled /run/ssh/ folder
+- allowed dnsmasq to manage container runtime files
+
+Upstream-Status: Inappropriate [meta-qcom-abota specific]
+
+Signed-off-by: Gargi Misra <gmisra@qti.qualcomm.com>
+---
+ policy/modules/services/dnsmasq.te | 1 +
+ policy/modules/services/ssh.fc     | 2 +-
+ policy/modules/services/ssh.te     | 4 ++++
+ policy/modules/system/mount.te     | 2 ++
+ 4 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/policy/modules/services/dnsmasq.te b/policy/modules/services/dnsmasq.te
+index 0665fa1e3..96c6933e0 100644
+--- a/policy/modules/services/dnsmasq.te
++++ b/policy/modules/services/dnsmasq.te
+@@ -104,6 +104,7 @@ optional_policy(`
+ 
+ optional_policy(`
+ 	incus_stream_connect_daemon(dnsmasq_t)
++	container_manage_runtime_files(dnsmasq_t)
+ 	container_manage_var_lib_files(dnsmasq_t)
+ 	container_manage_log_files(dnsmasq_t)
+ 	container_search_var_lib(dnsmasq_t)
+diff --git a/policy/modules/services/ssh.fc b/policy/modules/services/ssh.fc
+index f9dd0752d..d923f8a6b 100644
+--- a/policy/modules/services/ssh.fc
++++ b/policy/modules/services/ssh.fc
+@@ -24,7 +24,7 @@ HOME_DIR/\.ssh(/.*)?			gen_context(system_u:object_r:ssh_home_t,s0)
+ 
+ /usr/libexec/openssh/ssh-keysign --	gen_context(system_u:object_r:ssh_keysign_exec_t,s0)
+ 
+-
++/run/ssh(/.*)?                  gen_context(system_u:object_r:sshd_key_t,s0)
+ /run/sshd(/.*)?			gen_context(system_u:object_r:sshd_runtime_t,s0)
+ /run/sshd\.init\.pid	--	gen_context(system_u:object_r:sshd_runtime_t,s0)
+ /run/sshd\.pid		--	gen_context(system_u:object_r:sshd_runtime_t,s0)
+diff --git a/policy/modules/services/ssh.te b/policy/modules/services/ssh.te
+index 217530d0f..b9bd0267c 100644
+--- a/policy/modules/services/ssh.te
++++ b/policy/modules/services/ssh.te
+@@ -257,6 +257,7 @@ allow sshd_t self:netlink_route_socket r_netlink_socket_perms;
+ allow sshd_t self:key { link search write };
+ 
+ allow sshd_t sshd_keytab_t:file read_file_perms;
++allow sshd_t sshd_key_t:dir search_dir_perms;
+ 
+ manage_dirs_pattern(sshd_t, sshd_tmp_t, sshd_tmp_t)
+ manage_files_pattern(sshd_t, sshd_tmp_t, sshd_tmp_t)
+@@ -363,6 +364,9 @@ allow ssh_keygen_t self:unix_stream_socket create_stream_socket_perms;
+ allow ssh_keygen_t sshd_key_t:file manage_file_perms;
+ files_etc_filetrans(ssh_keygen_t, sshd_key_t, file)
+ 
++init_daemon_runtime_file(sshd_key_t, dir, "ssh")
++allow ssh_keygen_t sshd_key_t:dir rw_dir_perms;
++
+ kernel_read_kernel_sysctls(ssh_keygen_t)
+ kernel_dontaudit_getattr_proc(ssh_keygen_t)
+ kernel_dontaudit_read_system_state(ssh_keygen_t)
+diff --git a/policy/modules/system/mount.te b/policy/modules/system/mount.te
+index 687c532e1..86c130d4c 100644
+--- a/policy/modules/system/mount.te
++++ b/policy/modules/system/mount.te
+@@ -20,6 +20,8 @@ type mount_exec_t;
+ init_system_domain(mount_t, mount_exec_t)
+ role mount_roles types mount_t;
+ 
++permissive mount_t;
++
+ type mount_loopback_t; # customizable
+ fs_image_file(mount_loopback_t)
+ 
+-- 
+2.43.0
+
