@@ -14,21 +14,17 @@ do_configure[noexec] = "1"
 do_install () {
   install -d ${D}${systemd_unitdir}/system/
 
-  install -m 0644 ${UNPACKDIR}/resize-partition.service.in ${D}${systemd_unitdir}/system/resize-partition@.service
   install -m 0644 ${UNPACKDIR}/resize-partition.service.in ${D}${systemd_unitdir}/system/resize-partition-encrypt@.service
   
-  sed -i 's|#COMMAND#||' ${D}${systemd_unitdir}/system/resize-partition@.service
   sed -i 's|#COMMAND#|/sbin/tune2fs -O encrypt,stable_inodes /dev/disk/by-partlabel/userdata;|' ${D}${systemd_unitdir}/system/resize-partition-encrypt@.service
 
   # enable the services
   install -d ${D}${systemd_unitdir}/system/local-fs-pre.target.wants/
   ln -sf ../resize-partition-encrypt@.service \
       ${D}${systemd_unitdir}/system/local-fs-pre.target.wants/resize-partition-encrypt@userdata.service
-  ln -sf ../resize-partition@.service \
-      ${D}${systemd_unitdir}/system/local-fs-pre.target.wants/resize-partition@persist.service
 }
 
-SYSTEMD_SERVICE:${PN} = "resize-partition@persist.service resize-partition-encrypt@userdata.service"
+SYSTEMD_SERVICE:${PN} = "resize-partition-encrypt@userdata.service"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 FILES:${PN} += " ${systemd_unitdir}/system/* "
