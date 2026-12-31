@@ -185,6 +185,13 @@ package, bring up Wi-Fi first:
 nmcli dev wifi connect <wifi_name> password <password>
 ```
 
+On a SELinux-enabled build, root login over SSH is blocked by default, so
+`scp` of the package as root fails. Allow it on the device first:
+
+```sh
+setsebool ssh_sysadm_login true
+```
+
 Check the currently active slot and select the **other** one as the update
 target:
 
